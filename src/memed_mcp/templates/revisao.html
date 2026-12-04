@@ -34,6 +34,7 @@
   <p class="muted">Preparada por um assistente de IA. Nada foi emitido. Confira tudo e emita você mesmo no módulo da Memed abaixo.</p>
 
   <div class="banner warn" id="status-banner">Rascunho pendente de revisão médica.</div>
+  <div class="banner warn" id="pendencias" hidden></div>
 
   <section class="card">
     <h2 style="font-size:17px;margin-top:0">Paciente</h2>
@@ -82,12 +83,19 @@
 
   for (const it of d.itens) {
     const li = document.createElement('li');
-    const b = text(document.createElement('strong'), it.nome + (it.tipo === 'texto_livre' ? ' (texto livre)' : ''));
+    const b = text(document.createElement('strong'), it.nome + (it.tipo === 'texto_livre' ? ' (texto livre)' : '')
+      + (it.controle_especial ? ' [controle especial: ' + it.controle_especial + ']' : ''));
     const pre = text(document.createElement('pre'), it.posologia);
     li.append(b, pre);
     const extra = [it.quantidade && ('Quantidade: ' + it.quantidade), it.via && ('Via: ' + it.via)].filter(Boolean).join(' · ');
     if (extra) li.append(text(document.createElement('div'), extra));
     $('itens').append(li);
+  }
+  if (cfg.pendencias && cfg.pendencias.length) {
+    const ul = document.createElement('ul');
+    for (const t of cfg.pendencias) ul.append(text(document.createElement('li'), t));
+    $('pendencias').append(text(document.createElement('strong'), 'Antes de emitir:'), ul);
+    $('pendencias').hidden = false;
   }
   if (d.nota_para_medico) { $('nota-card').hidden = false; text($('nota'), d.nota_para_medico); }
 
