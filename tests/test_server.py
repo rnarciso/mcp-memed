@@ -201,3 +201,37 @@ def test_skill_empacotada_igual_a_publicada():
     assert (root / "skills/memed-prescricao/SKILL.md").read_text() == (root / "src/memed_mcp/templates/skill.md").read_text(), (
         "Copie skills/memed-prescricao/SKILL.md para src/memed_mcp/templates/skill.md"
     )
+
+
+@pytest.mark.anyio
+async def test_item_controlado_gera_pendencias(parts):
+    mcp = build_server(*parts)
+    item = {
+        "nome": "Paracetamol 500 mg + codeína 30 mg, comprimido",
+        "posologia": "Tomar 1 comprimido por via oral até de 6/6 horas, se dor forte.",
+        "quantidade": "12 comprimidos",
+        "controle_especial": "A2",
+    }
+    out = await call(mcp, "preparar_receita", {"paciente": {**PACIENTE, "endereco": "Rua Exemplo, 1"}, "itens": [item]})
+    assert out["ok"]
+    assert any("selo de controle" in t for t in out["pendencias"])
+    assert any("cidade" in t and "endereço" not in t.split("Falta:")[1] for t in out["pendencias"])
+
+    sem = await call(mcp, "preparar_receita", {"paciente": PACIENTE, "itens": [{**item, "controle_especial": None}]})
+    assert sem["pendencias"] == []
+
+    with pytest.raises(Exception, match="controle_especial"):
+        await call(mcp, "preparar_receita", {"paciente": PACIENTE, "itens": [{**item, "controle_especial": "X9"}]})
+
+
+def test_pagina_revisao_mostra_pendencias_de_controlado(parts):
+    from memed_mcp.models import RascunhoIn
+
+    _, _, store = parts
+    r = RascunhoIn.model_validate(
+        {"paciente": PACIENTE, "itens": [{"nome": "Codeína associada", "posologia": "1 cp", "controle_especial": "A2"}]}
+    )
+    d = store.criar_rascunho(r)
+    with _http(parts) as c:
+        html = c.get(f"/rascunhos/{d['id']}").text
+    assert "selo de controle" in html and "Falta: endere" in html

@@ -71,6 +71,7 @@ def build_server(settings: Settings, client: MemedClient, store: Store) -> MCPSe
         return {
             "rascunho_id": d["id"],
             "status": d["status"],
+            "pendencias": r.pendencias(),
             "link_revisao": link_rascunho(d["id"]),
             "ambiente": settings.env,
             "aviso": "NADA FOI EMITIDO. Envie o link ao médico: ele revisa e emite no módulo da Memed. "
@@ -210,6 +211,7 @@ def build_server(settings: Settings, client: MemedClient, store: Store) -> MCPSe
                 "nonce": d["nonce"],
                 "status": d["status"],
                 "rascunho": d["dados"],
+                "pendencias": RascunhoIn.model_validate(d["dados"]).pendencias(),
                 "ambiente": settings.env,
                 "script_url": settings.script_url,
                 "token": token,

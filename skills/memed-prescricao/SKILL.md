@@ -28,6 +28,11 @@ rascunhos; o médico abre o link, confere no módulo oficial da Memed e emite (e
 - Identifique a lista do fármaco e o documento exigido: Notificação A (amarela, listas A1-A3),
   B (azul, B1), B2 (azul, anorexígenos) ou Receita de Controle Especial em 2 vias (C1, C5, antimicrobianos).
 - Escreva na `nota_para_medico` qual notificação se aplica, a quantidade máxima permitida e o período de tratamento.
+- Preencha `controle_especial` no item com a lista (ex.: `"C1"`, `"A2"`, `"antimicrobiano"`). Associações com codeína
+  até 100 mg por unidade (ex.: paracetamol + codeína 30 mg) ficam no adendo da lista A2 e usam Receita de Controle Especial.
+  A página de revisão então alerta o médico para conferir o selo do item no módulo.
+- Receituário especial exige CPF e endereço completo do paciente (logradouro, número, cidade). Se faltar, pergunte ou
+  registre a pendência; nunca complete endereço por conta própria.
 - A numeração SNCR das notificações é do médico e é aplicada pela Memed na emissão. **Nunca peça,
   invente, registre ou repasse números de notificação.** Se o médico informar algum, não o use em nenhuma ferramenta.
 
